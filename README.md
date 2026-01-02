@@ -1,0 +1,135 @@
+# Invitation Mail Merge - Setup Instructions
+
+This script automates creating personalized PDF invitations from your Inkscape template.
+
+## Prerequisites
+
+1. **Python 3.6 or higher** - Check with: `python3 --version`
+2. **Inkscape installed** - The script uses Inkscape's command-line tools
+   - Download from: https://inkscape.org/release/
+   - Make sure `inkscape` command works in your terminal
+
+## Setup Steps
+
+### 1. Prepare Your Inkscape Template
+
+1. Open your invitation in Inkscape
+2. In the text field where you want names/pronouns to appear, use placeholders:
+   - Type `{{NAME}}` where the person's name should go
+   - Type `{{PRONOUNS}}` where pronouns should go
+   
+   **Example text field content:**
+   ```
+   You are cordially invited!
+   
+   Dear {{NAME}} ({{PRONOUNS}}),
+   
+   Please join us for...
+   ```
+
+3. Save the file as: **`invitation_template.svg`**
+   - File → Save As → Plain SVG
+   - Name it exactly: `invitation_template.svg`
+
+### 2. Create Your Guest List
+
+1. Create a CSV file named: **`guests.csv`**
+2. The first row must have column headers that match your placeholders
+3. Each following row is one guest
+
+**Example `guests.csv`:**
+```csv
+NAME,PRONOUNS
+Alice Johnson,she/her
+Bob Smith,he/him
+Charlie Davis,they/them
+Diana & Sam,she/her & he/him
+```
+
+**Important Notes:**
+- Column names must match the placeholders (without the `{{}}`)
+- You can add more columns if you have more placeholders in your template
+- Names with special characters are fine
+- For couples, you can write both names in one cell
+
+### 3. Organize Your Files
+
+Put these files in the same folder:
+```
+your-folder/
+  ├── invitation_mail_merge.py
+  ├── invitation_template.svg
+  └── guests.csv
+```
+
+## Running the Script
+
+1. Open a terminal/command prompt
+2. Navigate to your folder:
+   ```bash
+   cd path/to/your-folder
+   ```
+
+3. Run the script:
+   ```bash
+   python3 invitation_mail_merge.py
+   ```
+
+4. The script will create a folder called `output_invitations/` with all your PDFs!
+
+## Output
+
+- Each guest gets their own PDF named after their name
+- PDFs are saved in the `output_invitations/` folder
+- Special characters in names are converted to underscores for filenames
+
+## Troubleshooting
+
+**"Inkscape not found" error:**
+- Make sure Inkscape is installed
+- Try running `inkscape --version` in your terminal
+- On Windows, you may need to add Inkscape to your PATH
+
+**"Template file not found" error:**
+- Make sure your SVG is named exactly `invitation_template.svg`
+- Make sure it's in the same folder as the script
+
+**Placeholders not being replaced:**
+- Check that your placeholders use double curly braces: `{{NAME}}`
+- Column names in CSV must match placeholder names exactly (case-sensitive)
+
+**PDF looks wrong:**
+- The script preserves all formatting from your Inkscape file
+- Only the placeholder text is replaced
+- Try opening the SVG in Inkscape to verify the template looks correct
+
+## Advanced Customization
+
+### Using Different Column Names
+
+If your CSV has different column names, just use those in your placeholders:
+
+**CSV:**
+```csv
+GUEST_NAME,PREFERRED_PRONOUNS,TABLE_NUMBER
+Alice,she/her,5
+```
+
+**Template text:**
+```
+Dear {{GUEST_NAME}} ({{PREFERRED_PRONOUNS}}),
+You are seated at table {{TABLE_NUMBER}}.
+```
+
+### Changing File Names
+
+Edit these lines in the script if you want different filenames:
+```python
+TEMPLATE_SVG = "invitation_template.svg"  # Your template file
+GUEST_CSV = "guests.csv"                  # Your guest list
+OUTPUT_DIR = "output_invitations"         # Output folder
+```
+
+## Questions?
+
+The script includes error messages to help diagnose issues. Read them carefully!
