@@ -70,12 +70,39 @@ your-folder/
    cd path/to/your-folder
    ```
 
-3. Run the script:
+3. Run the script using one of these methods:
+
+   **Basic usage (with default filenames):**
    ```bash
    python3 invitation_mail_merge.py
    ```
+   Uses `invitation_template.svg` and `guests.csv` by default.
 
-4. The script will create a folder called `output_invitations/` with all your PDFs!
+   **Specify template and CSV files:**
+   ```bash
+   python3 invitation_mail_merge.py my_template.svg my_guests.csv
+   ```
+
+   **Using named arguments:**
+   ```bash
+   python3 invitation_mail_merge.py -t my_template.svg -c my_guests.csv
+   ```
+   or
+   ```bash
+   python3 invitation_mail_merge.py --template my_template.svg --csv my_guests.csv
+   ```
+
+   **Custom output directory:**
+   ```bash
+   python3 invitation_mail_merge.py -t template.svg -c guests.csv -o my_pdfs
+   ```
+
+   **View all options:**
+   ```bash
+   python3 invitation_mail_merge.py --help
+   ```
+
+4. The script will create the output folder with all your PDFs!
 
 ## Output
 
@@ -91,8 +118,9 @@ your-folder/
 - On Windows, you may need to add Inkscape to your PATH
 
 **"Template file not found" error:**
-- Make sure your SVG is named exactly `invitation_template.svg`
-- Make sure it's in the same folder as the script
+- Make sure your SVG file exists in the specified location
+- If using default behavior, name it `invitation_template.svg` in the same folder as the script
+- Or specify the correct path using `-t` or `--template` arguments
 
 **Placeholders not being replaced:**
 - Check that your placeholders use double curly braces: `{{NAME}}`
@@ -102,6 +130,37 @@ your-folder/
 - The script preserves all formatting from your Inkscape file
 - Only the placeholder text is replaced
 - Try opening the SVG in Inkscape to verify the template looks correct
+
+## Command Line Options
+
+The script supports flexible command-line arguments:
+
+| Option | Short | Description | Default |
+|--------|-------|-------------|---------|
+| `template` | | SVG template file (positional) | `invitation_template.svg` |
+| `csv` | | Guest CSV file (positional) | `guests.csv` |
+| `--template` | `-t` | SVG template file (named) | - |
+| `--csv` | `-c` | Guest CSV file (named) | - |
+| `--output` | `-o` | Output directory | `output_invitations` |
+| `--help` | `-h` | Show help message | - |
+
+**Examples:**
+```bash
+# Use defaults
+python3 invitation_mail_merge.py
+
+# Specify files as positional arguments
+python3 invitation_mail_merge.py wedding_invite.svg guest_list.csv
+
+# Use named arguments
+python3 invitation_mail_merge.py --template party.svg --csv attendees.csv
+
+# Custom output directory
+python3 invitation_mail_merge.py -t invite.svg -c guests.csv -o party_invites
+
+# Mix positional and named (named takes precedence)
+python3 invitation_mail_merge.py default.svg default.csv -t custom.svg
+```
 
 ## Advanced Customization
 
@@ -119,15 +178,6 @@ Alice,she/her,5
 ```
 Dear {{GUEST_NAME}} ({{PREFERRED_PRONOUNS}}),
 You are seated at table {{TABLE_NUMBER}}.
-```
-
-### Changing File Names
-
-Edit these lines in the script if you want different filenames:
-```python
-TEMPLATE_SVG = "invitation_template.svg"  # Your template file
-GUEST_CSV = "guests.csv"                  # Your guest list
-OUTPUT_DIR = "output_invitations"         # Output folder
 ```
 
 ## Questions?

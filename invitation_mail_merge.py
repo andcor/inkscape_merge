@@ -27,7 +27,7 @@ def read_guest_list(csv_file):
     """Read guest data from CSV file."""
     guests = []
     try:
-        with open(csv_file, 'r', encoding='utf-8') as f:
+        with open(csv_file, "r", encoding="utf-8") as f:
             reader = csv.DictReader(f)
             for row in reader:
                 guests.append(row)
@@ -45,18 +45,20 @@ def generate_personalized_svg(template_file, guest_data, output_file):
     """Create a personalized SVG by replacing placeholders."""
     try:
         # Read the template SVG
-        with open(template_file, 'r', encoding='utf-8') as f:
+        with open(template_file, "r", encoding="utf-8") as f:
             svg_content = f.read()
-        
+
         # Replace placeholders with guest data
         for key, value in guest_data.items():
             placeholder = f"{{{{{key}}}}}"  # Creates {{KEY}}
-            svg_content = svg_content.replace(placeholder, str(value))
-        
+            svg_content = svg_content.replace(
+                placeholder, str(value).strip().strip('"')
+            )
+
         # Write the personalized SVG
-        with open(output_file, 'w', encoding='utf-8') as f:
+        with open(output_file, "w", encoding="utf-8") as f:
             f.write(svg_content)
-        
+
         return True
     except Exception as e:
         print(f"✗ Error creating SVG for {output_file}: {e}")
@@ -68,21 +70,23 @@ def svg_to_pdf(svg_file, pdf_file):
     try:
         # Inkscape command for conversion
         cmd = [
-            'inkscape',
+            "inkscape",
             svg_file,
-            '--export-filename=' + pdf_file,
-            '--export-type=pdf'
+            "--export-filename=" + pdf_file,
+            "--export-type=pdf",
         ]
-        
+
         result = subprocess.run(cmd, capture_output=True, text=True)
-        
+
         if result.returncode == 0:
             return True
         else:
             print(f"✗ Inkscape error: {result.stderr}")
             return False
     except FileNotFoundError:
-        print("✗ Error: Inkscape not found. Please install Inkscape and ensure it's in your PATH.")
+        print(
+            "✗ Error: Inkscape not found. Please install Inkscape and ensure it's in your PATH."
+        )
         sys.exit(1)
     except Exception as e:
         print(f"✗ Error converting to PDF: {e}")
@@ -99,35 +103,38 @@ Examples:
   %(prog)s template.svg guests.csv
   %(prog)s -t invitation_template.svg -c guests.csv
   %(prog)s --template template.svg --csv guests.csv --output my_invitations
-        """
+        """,
     )
 
     parser.add_argument(
-        'template',
-        nargs='?',
-        default='invitation_template.svg',
-        help='SVG template file with placeholders (default: invitation_template.svg)'
+        "template",
+        nargs="?",
+        default="invitation_template.svg",
+        help="SVG template file with placeholders (default: invitation_template.svg)",
     )
     parser.add_argument(
-        'csv',
-        nargs='?',
-        default='guests.csv',
-        help='CSV file with guest data (default: guests.csv)'
+        "csv",
+        nargs="?",
+        default="guests.csv",
+        help="CSV file with guest data (default: guests.csv)",
     )
     parser.add_argument(
-        '-t', '--template',
-        dest='template_flag',
-        help='SVG template file (alternative to positional argument)'
+        "-t",
+        "--template",
+        dest="template_flag",
+        help="SVG template file (alternative to positional argument)",
     )
     parser.add_argument(
-        '-c', '--csv',
-        dest='csv_flag',
-        help='CSV file with guest data (alternative to positional argument)'
+        "-c",
+        "--csv",
+        dest="csv_flag",
+        help="CSV file with guest data (alternative to positional argument)",
     )
     parser.add_argument(
-        '-o', '--output',
-        default='output_invitations',
-        help='Output directory for generated PDFs (default: output_invitations)'
+        "-o",
+        "--output",
+        default="output_invitations",
+        help="Output directory for generated PDFs (default: output_invitations)",
     )
 
     args = parser.parse_args()
@@ -157,30 +164,32 @@ Examples:
         print("Alice Smith,she/her")
         print("Bob Jones,he/him")
         sys.exit(1)
-    
+
     # Create output directory
     Path(OUTPUT_DIR).mkdir(exist_ok=True)
     print(f"✓ Output directory: {OUTPUT_DIR}/")
-    
+
     # Read guest list
     guests = read_guest_list(GUEST_CSV)
-    
+
     # Process each guest
     print(f"\nGenerating {len(guests)} invitations...")
     print("-" * 60)
-    
+
     success_count = 0
     for i, guest in enumerate(guests, 1):
-        # Create a safe filename from the name
-        name = guest.get('NAME', f'guest_{i}')
-        safe_name = "".join(c if c.isalnum() or c in (' ', '-', '_') else '_' for c in name)
-        safe_name = safe_name.replace(' ', '_')
-        
+        # Create a safe filename from the first column value
+        first_value = next(iter(guest.values()), f"guest_{i}")
+        safe_name = "".join(
+            c if c.isalnum() or c in (" ", "-", "_") else "_" for c in first_value
+        )
+        safe_name = safe_name.replace(" ", "_")
+
         svg_file = os.path.join(OUTPUT_DIR, f"{safe_name}.svg")
         pdf_file = os.path.join(OUTPUT_DIR, f"{safe_name}.pdf")
-        
-        print(f"[{i}/{len(guests)}] Processing: {name}...", end=' ')
-        
+
+        print(f"[{i}/{len(guests)}] Processing: {first_value}...", end=" ")
+
         # Generate personalized SVG
         if generate_personalized_svg(TEMPLATE_SVG, guest, svg_file):
             # Convert to PDF
@@ -193,7 +202,7 @@ Examples:
                 print("✗ (PDF conversion failed)")
         else:
             print("✗ (SVG generation failed)")
-    
+
     # Summary
     print("-" * 60)
     print(f"\n✓ Complete! Generated {success_count}/{len(guests)} PDFs")
